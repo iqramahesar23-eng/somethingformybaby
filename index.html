@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>For You, My Love</title>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Dancing+Script:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    background: #0a0a0a;
+    overflow: hidden;
+    height: 100vh;
+    width: 100vw;
+    font-family: 'Playfair Display', serif;
+    color: #f0e6e9;
+    user-select: none;
+  }
+
+  .screen {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 1.2s ease;
+    z-index: 10;
+  }
+
+  .screen.active {
+    opacity: 1;
+    pointer-events: all;
+  }
+
+  /* ===== GIFT SCREEN ===== */
+  #gift-screen {
+    background: radial-gradient(circle at center, #1a0f14 0%, #0a0a0a 70%);
+  }
+
+  .gift-container {
+    text-align: center;
+    cursor: pointer;
+    transition: transform 0.3s ease;
+  }
+
+  .gift-container:active {
+    transform: scale(0.97);
+  }
+
+  .gift-box {
+    width: 180px;
+    height: 160px;
+    margin: 0 auto 30px;
+    position: relative;
+  }
+
+  /* Box body */
+  .gift-body {
+    width: 160px;
+    height: 95px;
+    background: linear-gradient(145deg, #3d1525, #220a14);
+    border-radius: 10px;
+    position: absolute;
+    bottom: 0;
+    left: 10px;
+    box-shadow: 0 0 40px rgba(255, 80, 120, 0.25),
+                0 12px 30px rgba(0,0,0,0.6);
+    border: 1px solid #5a2035;
+  }
+
+  /* Lid */
+  .gift-lid {
+    width: 172px;
+    height: 42px;
+    background: linear-gradient(145deg, #5c2038, #3a1525);
+    border-radius: 8px;
+    position: absolute;
+    top: 35px;
+    left: 4px;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.4);
+    transition: transform 0.9s cubic-bezier(0.34, 1.56, 0.64, 1);
+    transform-origin: bottom center;
+    border: 1px solid #6e3048;
+    z-index: 2;
+  }
+
+  /* ===== CUTE BIG BOW ===== */
+  .bow {
+    position: absolute;
+    top: -15px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 150px;
+    height: 90px;
+    z-index: 5;
+  }
+
+  .bow-loop-left {
+    position: absolute;
+    width: 58px;
+    height: 48px;
+    background: radial-gradient(circle at 30% 30%, #ff8fab, #ff4d7a);
+    border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+    left: 12px;
+    top: 10px;
+    transform: rotate(-28deg);
+    box-shadow: 
+      inset -6px -6px 14px rgba(0,0,0,0.25),
+      0 0 18px rgba(255, 77, 122, 0.55);
+  }
+
+  .bow-loop-right {
+    position: absolute;
+    width: 58px;
+    height: 48px;
+    background: radial-gradient(circle at 70% 30%, #ff8fab, #ff4d7a);
+    border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+    right: 12px;
+    top: 10px;
+    transform: rotate(28deg);
+    box-shadow: 
+      inset 6px -6px 14px rgba(0,0,0,0.25),
+      0 0 18px rgba(255, 77, 122, 0.55);
+  }
+
+  .bow-knot {
+    position: absolute;
+    width: 30px;
+    height: 30px;
+    background: radial-gradient(circle at 30% 30%, #ff9ebb, #ff3d6e);
+    border-radius: 50%;
+    left: 50%;
+    top: 20px;
+    transform: translateX(-50%);
+    box-shadow: 
+      0 0 15px rgba(255, 77, 122, 0.75),
+      inset -3px -3px 8px rgba(0,0,0,0.3);
+    z-index: 3;
+  }
+
+  .bow-tail-left {
+    position: absolute;
+    width: 20px;
+    height: 50px;
+    background: linear-gradient(to bottom, #ff4d7a, #e03060);
+    left: 40px;
+    top: 48px;
+    transform: rotate(28deg);
+    border-radius: 0 0 5px 5px;
+    clip-path: polygon(0 0, 100% 0, 75% 100%, 25% 100%);
+    box-shadow: 0 5px 12px rgba(0,0,0,0.35);
+  }
+
+  .bow-tail-right {
+    position: absolute;
+    width: 20px;
+    height: 50px;
+    background: linear-gradient(to bottom, #ff4d7a, #e03060);
+    right: 40px;
+    top: 48px;
+    transform: rotate(-28deg);
+    border-radius: 0 0 5px 5px;
+    clip-path: polygon(0 0, 100% 0, 75% 100%, 25% 100%);
+    box-shadow: 0 5px 12px rgba(0,0,0,0.35);
+  }
+
+  .gift-text {
+    font-family: 'Dancing Script', cursive;
+    font-size: 2.5rem;
+    color: #ff6b9a;
+    margin-bottom: 10px;
+    text-shadow: 0 0 20px rgba(255, 107, 154, 0.45);
+  }
+
+  .tap-hint {
+    font-size: 1rem;
+    color: #a07a88;
+    font-style: italic;
+    opacity: 0.85;
+  }
+
+  /* ===== FLOWER TUNNEL ===== */
+  #flower-screen {
+    background: #0a0a0a;
+    overflow: hidden;
+  }
+
+  .flower-field {
+    position: absolute;
+    inset: 0;
+  }
+
+  .flower {
+    position: absolute;
+    font-size: 28px;
+    opacity: 0;
+    will-change: transform, opacity;
+    filter: drop-shadow(0 0 8px rgba(255,100,140,0.45));
+  }
+
+  /* ===== MESSAGE SCREEN ===== */
+  #message-screen {
+    background: radial-gradient(circle at center, #140a10 0%, #0a0a0a 70%);
+  }
+
+  .message-content {
+    text-align: center;
+    padding: 20px;
+  }
+
+  .big-text {
+    font-family: 'Great Vibes', cursive;
+    font-size: clamp(2.8rem, 10vw, 4.5rem);
+    color: #ff6b9a;
+    margin-bottom: 14px;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: all 1s ease;
+    text-shadow: 0 0 30px rgba(255, 107, 154, 0.4);
+  }
+
+  .big-text.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .sub-text {
+    font-family: 'Dancing Script', cursive;
+    font-size: clamp(1.3rem, 5vw, 1.9rem);
+    color: #d4a5b5;
+    opacity: 0;
+    transform: translateY(15px);
+    transition: all 1s ease 0.4s;
+  }
+
+  .sub-text.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* ===== PHOTOS SCREEN ===== */
+  #photos-screen {
+    background: radial-gradient(circle at center, #140a10 0%, #0a0a0a 80%);
+    padding: 20px;
+  }
+
+  .photos-title {
+    font-family: 'Great Vibes', cursive;
+    font-size: 2.6rem;
+    color: #ff6b9a;
+    margin-bottom: 28px;
+    opacity: 0;
+    transition: opacity 1s;
+    text-shadow: 0 0 20px rgba(255, 107, 154, 0.35);
+  }
+
+  .photos-title.show { opacity: 1; }
+
+  .polaroid-grid {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 18px;
+    max-width: 900px;
+    padding: 10px;
+  }
+
+  .polaroid {
+    background: #1a1a1a;
+    padding: 10px 10px 30px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.6),
+                0 0 0 1px #333;
+    transform: rotate(var(--r)) scale(0.6);
+    opacity: 0;
+    transition: all 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+    width: 145px;
+    border-radius: 3px;
+  }
+
+  .polaroid.show {
+    opacity: 1;
+    transform: rotate(var(--r)) scale(1);
+  }
+
+  .polaroid img {
+    width: 125px;
+    height: 125px;
+    object-fit: cover;
+    background: #222;
+    display: block;
+    border-radius: 2px;
+  }
+
+  .polaroid .caption {
+    text-align: center;
+    font-family: 'Dancing Script', cursive;
+    font-size: 1rem;
+    color: #ff8fb3;
+    margin-top: 10px;
+  }
+
+  /* ===== LETTER SCREEN ===== */
+  #letter-screen {
+    background: radial-gradient(circle at center, #140a10 0%, #0a0a0a 80%);
+    padding: 20px;
+  }
+
+  .letter-paper {
+    background: #141014;
+    width: min(92vw, 520px);
+    max-height: 75vh;
+    overflow-y: auto;
+    padding: 35px 30px;
+    border-radius: 6px;
+    box-shadow: 0 0 40px rgba(255, 80, 120, 0.12),
+                0 15px 50px rgba(0,0,0,0.5);
+    border: 1px solid #2a1a22;
+    position: relative;
+    opacity: 0;
+    transform: translateY(30px);
+    transition: all 1s ease;
+  }
+
+  .letter-paper.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .letter-paper::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, transparent, #ff4d7a, transparent);
+  }
+
+  .letter-content {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.05rem;
+    line-height: 1.8;
+    color: #e8d0d8;
+    white-space: pre-wrap;
+  }
+
+  .letter-signature {
+    margin-top: 28px;
+    font-family: 'Dancing Script', cursive;
+    font-size: 1.5rem;
+    color: #ff6b9a;
+    text-align: right;
+  }
+
+  /* ===== FINAL SCREEN ===== */
+  #final-screen {
+    background: radial-gradient(circle at center, #1a0f14 0%, #0a0a0a 70%);
+  }
+
+  .final-text {
+    font-family: 'Great Vibes', cursive;
+    font-size: clamp(2.8rem, 11vw, 4.8rem);
+    color: #ff6b9a;
+    text-align: center;
+    opacity: 0;
+    transform: scale(0.9);
+    transition: all 1.4s ease;
+    text-shadow: 0 0 40px rgba(255, 107, 154, 0.45);
+  }
+
+  .final-text.show {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  .final-from {
+    font-family: 'Dancing Script', cursive;
+    font-size: 1.6rem;
+    color: #d4a5b5;
+    margin-top: 18px;
+    opacity: 0;
+    transition: opacity 1s 0.6s;
+  }
+
+  .final-from.show { opacity: 1; }
+
+  .heart {
+    font-size: 2.8rem;
+    margin: 22px 0;
+    opacity: 0;
+    transition: opacity 1s 0.3s;
+    color: #ff4d7a;
+    text-shadow: 0 0 20px rgba(255, 77, 122, 0.65);
+  }
+
+  .heart.show { 
+    opacity: 1; 
+    animation: heartbeat 1.6s infinite; 
+  }
+
+  @keyframes heartbeat {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.18); }
+  }
+
+  /* Floating particles */
+  .particle {
+    position: absolute;
+    width: 6px;
+    height: 6px;
+    background: #ff6b9a;
+    border-radius: 50%;
+    opacity: 0.4;
+    pointer-events: none;
+    animation: float linear infinite;
+    box-shadow: 0 0 8px #ff6b9a;
+  }
+
+  @keyframes float {
+    0% { transform: translateY(100vh) scale(0); opacity: 0; }
+    10% { opacity: 0.5; }
+    90% { opacity: 0.3; }
+    100% { transform: translateY(-10vh) scale(1); opacity: 0; }
+  }
+
+  /* Continue button */
+  .continue-btn {
+    margin-top: 32px;
+    padding: 13px 36px;
+    background: linear-gradient(135deg, #ff4d7a, #c23a5a);
+    color: white;
+    border: none;
+    border-radius: 50px;
+    font-family: 'Dancing Script', cursive;
+    font-size: 1.35rem;
+    cursor: pointer;
+    box-shadow: 0 0 25px rgba(255, 77, 122, 0.4);
+    opacity: 0;
+    transform: translateY(15px);
+    transition: all 0.5s ease;
+  }
+
+  .continue-btn.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .continue-btn:active {
+    transform: scale(0.96);
+  }
+</style>
+</head>
+<body>
+
+<div id="particles"></div>
+
+<!-- 1. GIFT SCREEN -->
+<div id="gift-screen" class="screen active">
+  <div class="gift-container" onclick="openGift()">
+    <div class="gift-box">
+      <!-- Cute Bow -->
+      <div class="bow">
+        <div class="bow-loop-left"></div>
+        <div class="bow-loop-right"></div>
+        <div class="bow-knot"></div>
+        <div class="bow-tail-left"></div>
+        <div class="bow-tail-right"></div>
+      </div>
+
+      <div class="gift-lid" id="gift-lid"></div>
+      <div class="gift-body"></div>
+    </div>
+    <div class="gift-text">For you, my baby</div>
+    <div class="tap-hint">(tap to open)</div>
+  </div>
+</div>
+
+<!-- 2. FLOWER TUNNEL -->
+<div id="flower-screen" class="screen">
+  <div class="flower-field" id="flower-field"></div>
+</div>
+
+<!-- 3. MESSAGE -->
+<div id="message-screen" class="screen">
+  <div class="message-content">
+    <div class="big-text" id="msg1">From me to you.</div>
+    <div class="sub-text" id="msg2">This is how much I love you.</div>
+    <button class="continue-btn" id="msg-btn" onclick="showPhotos()">Continue ♡</button>
+  </div>
+</div>
+
+<!-- 4. PHOTOS -->
+<div id="photos-screen" class="screen">
+  <div class="photos-title" id="photos-title">Us</div>
+  <div class="polaroid-grid" id="polaroid-grid">
+    
+    <!-- ========== REPLACE THESE WITH YOUR IMGUR LINKS ========== -->
+    <div class="polaroid" style="--r: -6deg">
+      <img src="photo1.jpg" alt="Us">
+      <div class="caption">our firsts</div>
+    </div>
+    <div class="polaroid" style="--r: 4deg">
+      <img src="photo2.jpg" alt="Us">
+      <div class="caption">you & me</div>
+    </div>
+    <div class="polaroid" style="--r: -3deg">
+      <img src="photo3.jpg" alt="Us">
+      <div class="caption">forever</div>
+    </div>
+    <div class="polaroid" style="--r: 7deg">
+      <img src="photo4.jpg" alt="Us">
+      <div class="caption">my favorite</div>
+    </div>
+    <div class="polaroid" style="--r: -5deg">
+      <img src="photo5.jpg" alt="Us">
+      <div class="caption">home</div>
+    </div>
+    <div class="polaroid" style="--r: 3deg">
+      <img src="photo6.jpg" alt="Us">
+      <div class="caption">always</div>
+    </div>
+    <!-- ====================================================== -->
+
+  </div>
+  <button class="continue-btn" id="photos-btn" onclick="showLetter()" style="margin-top: 25px;">Read my letter ♡</button>
+</div>
+
+<!-- 5. LETTER -->
+<div id="letter-screen" class="screen">
+  <div class="letter-paper" id="letter-paper">
+    <div class="letter-content" id="letter-content"></div>
+    <div class="letter-signature" id="letter-signature"></div>
+  </div>
+  <button class="continue-btn" id="letter-btn" onclick="showFinal()" style="margin-top: 20px;">♡</button>
+</div>
+
+<!-- 6. FINAL -->
+<div id="final-screen" class="screen">
+  <div class="final-text" id="final-text">I will always love you</div>
+  <div class="heart" id="final-heart">♡</div>
+  <div class="final-from" id="final-from">From, your forever</div>
+</div>
+
+<script>
+  function createParticles() {
+    const container = document.getElementById('particles');
+    for (let i = 0; i < 22; i++) {
+      const p = document.createElement('div');
+      p.className = 'particle';
+      p.style.left = Math.random() * 100 + 'vw';
+      p.style.width = p.style.height = (3 + Math.random() * 6) + 'px';
+      p.style.animationDuration = (9 + Math.random() * 14) + 's';
+      p.style.animationDelay = (Math.random() * 12) + 's';
+      container.appendChild(p);
+    }
+  }
+  createParticles();
+
+  function showScreen(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+  }
+
+  function openGift() {
+    document.getElementById('gift-lid').style.transform = 'rotateX(-125deg) translateY(-35px)';
+    setTimeout(() => {
+      showScreen('flower-screen');
+      startFlowerAnimation();
+    }, 750);
+  }
+
+  function startFlowerAnimation() {
+    const field = document.getElementById('flower-field');
+    const flowers = ['🌸','🌺','🌻','🌹','🌷','🌼','💐','💮'];
+    
+    for (let i = 0; i < 85; i++) {
+      const f = document.createElement('div');
+      f.className = 'flower';
+      f.textContent = flowers[Math.floor(Math.random() * flowers.length)];
+      f.style.fontSize = (20 + Math.random() * 30) + 'px';
+      f.style.left = '50%';
+      f.style.top = '50%';
+      field.appendChild(f);
+
+      const angle = (i / 85) * Math.PI * 9 + Math.random();
+      const dist = 75 + Math.random() * 60;
+      const delay = i * 22;
+      const duration = 2600 + Math.random() * 1600;
+
+      setTimeout(() => {
+        f.style.transition = `all ${duration}ms cubic-bezier(0.2, 0.8, 0.2, 1)`;
+        f.style.opacity = '0.95';
+        f.style.transform = `
+          translate(calc(-50% + ${Math.cos(angle) * dist}vmin), 
+                    calc(-50% + ${Math.sin(angle) * dist}vmin)) 
+          rotate(${Math.random()*360}deg) 
+          scale(${0.7 + Math.random()*1.5})
+        `;
+      }, delay);
+
+      setTimeout(() => {
+        f.style.opacity = '0.25';
+      }, delay + duration * 0.65);
+    }
+
+    setTimeout(() => {
+      showScreen('message-screen');
+      setTimeout(() => {
+        document.getElementById('msg1').classList.add('show');
+        document.getElementById('msg2').classList.add('show');
+        document.getElementById('msg-btn').classList.add('show');
+      }, 300);
+    }, 5100);
+  }
+
+  function showPhotos() {
+    showScreen('photos-screen');
+    setTimeout(() => {
+      document.getElementById('photos-title').classList.add('show');
+      document.querySelectorAll('.polaroid').forEach((p, i) => {
+        setTimeout(() => p.classList.add('show'), 180 + i * 170);
+      });
+      setTimeout(() => {
+        document.getElementById('photos-btn').classList.add('show');
+      }, 1500);
+    }, 200);
+  }
+
+  // ========== EDIT YOUR LETTER HERE ==========
+  const letterText = `Hiya my baby,
+
+
+My babyy armaan, I love you so so much, It was truly unexpected how we met, how we talked, how we connected, it was unintentional but somehow it felt like it was fated.
+
+Well, i never thought i would fall for someone so hard, the first time you talked to me, when you shared everything, it almost felt like you opened your heart to me and it was so familiar, like the feeling of knowing you, i felt like i know you from ages.
+
+When we started spending more time together, i started to have some sorta attachment to you. you become my calm, when i needed it most. i can never explain what you did to me but i felt alive. I started to feel at ease, ans that was all cause of your presense.
+
+And, in few weeks, look at me now. falling for you everyday more and more. Armaan you are my babyyy, my precious child, my most valueable asset. ik this distance is hard and one day we will be together.
+
+
+Please never forget how deeply you are loved and cherished. You are my favorite person, my safest space, and my absolute dream come true.
+
+
+I love you more than all the stars in the night sky, and I cannot wait until I get to hold you close. I truly [love] you a lot muwaaaaaaahhh.`;
+
+  function showLetter() {
+    showScreen('letter-screen');
+    const paper = document.getElementById('letter-paper');
+    const content = document.getElementById('letter-content');
+    const signature = document.getElementById('letter-signature');
+    const btn = document.getElementById('letter-btn');
+
+    setTimeout(() => paper.classList.add('show'), 200);
+
+    let i = 0;
+    content.textContent = '';
+    const type = () => {
+      if (i < letterText.length) {
+        content.textContent += letterText.charAt(i);
+        i++;
+        paper.scrollTop = paper.scrollHeight;
+        setTimeout(type, 20 + Math.random() * 16);
+      } else {
+        signature.textContent = 'Forever and always yours,\nYour Love';
+        setTimeout(() => btn.classList.add('show'), 600);
+      }
+    };
+    setTimeout(type, 700);
+  }
+
+  function showFinal() {
+    showScreen('final-screen');
+    setTimeout(() => {
+      document.getElementById('final-text').classList.add('show');
+      document.getElementById('final-heart').classList.add('show');
+      document.getElementById('final-from').classList.add('show');
+    }, 300);
+  }
+</script>
+</body>
+</html>
